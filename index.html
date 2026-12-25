@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>氣切抽痰模擬病房</title>
+<meta name="claude:search" content="護理技術互動遊戲：氣切造瘻口抽痰（tracheostomy suction）模擬病房。學生可觀看逐步示範、跟著做或挑戰模式，在擬真病人照片上聽診、轉動圓形壓力計、調整氧氣、控制抽吸管深度與時間，最後完成紀錄並取得成績回饋。深青色介面，中央為病人，左側步驟與注意事項，右側儀器。首頁需填寫姓名並輸入課程密碼，學生可查看自己的練習紀錄並送出成績。A nursing skills simulation game and interactive demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#07474d;--deep:#04343a;--pan:light-dark(#fff,#0c2529);--ink:light-dark(#0d2a2e,#e8f4f3);--mut:light-dark(#47656a,#a3c0c2);--line:light-dark(#d3e0df,#23474c);--soft:light-dark(#e9f3f1,#143439);--teal:light-dark(#07656d,#6fd3cf);--btn:#07656d;--red:light-dark(#c8321a,#ff8a70);--ok:light-dark(#19703f,#7fdc9f);--gold:#ffd45c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.pri{background:var(--btn);color:#fff;border-color:var(--btn);font-weight:700}
+.dan{background:#c8321a;color:#fff;border-color:#c8321a;font-weight:700}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:14px 20px;color:#fff;max-width:1560px;margin:auto}
+h1{font-size:clamp(24px,2.6vw,34px);line-height:1.1;margin:0;font-weight:900;flex:1 1 260px}
+.modes{display:flex;gap:4px;background:var(--deep);padding:4px;border-radius:12px}
+.modes button{background:none;border:0;color:#d4eceb}.modes button[aria-pressed=true]{background:#fff;color:#07474d;font-weight:700}
+#snd,#me{background:none;color:#fff;border-color:#4d8589}#me{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modes a{color:#d4eceb;text-decoration:none;padding:0 14px;min-height:44px;display:grid;place-items:center;border-radius:10px;text-align:center}.modes a:hover{background:#0b5960}
+#home{position:fixed;inset:0;z-index:5;background:#0b2a52;overflow:auto;display:flex;color:#fff}
+#home>img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 40%}
+#hf{position:relative;width:min(480px,44vw);min-height:100%;margin:0;padding:32px 24px 32px max(4vw,24px);display:flex;flex-direction:column;justify-content:center;gap:16px}#hf h1{flex:none;font-size:clamp(32px,3.2vw,46px);margin-bottom:8px}#hf p{margin:0}#hf label{display:block;margin-bottom:4px;font-size:16px}#hf input{background:#fff;color:#0d2a2e;border-color:#fff;min-height:48px}
+#hf .pri{min-height:52px;font-size:18px;margin-top:4px;background:#ffd45c;border-color:#ffd45c;color:#10233f}#hm{color:#ffd9cf;font-weight:700;min-height:1.55em}
+@media(max-width:860px){#home{display:block}#home>img{position:static;display:block;height:36vh;object-position:88% 20%}#hf{width:100%;min-height:0;padding:22px 20px 32px;gap:12px}#hf h1{font-size:32px;margin:0}}
+#vd{width:min(1000px,calc(100vw - 32px))}#vp{aspect-ratio:16/9;max-height:66vh;margin:0 auto;background:#000;border-radius:10px;overflow:hidden}#vp iframe{width:100%;height:100%;border:0;display:block}
+dialog{border:0;border-radius:16px;padding:22px;width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto;background:var(--pan);color:var(--ink)}dialog::backdrop{background:#021f23cc}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.hist{list-style:none;padding:0;margin:8px 0}.hist li{display:flex;flex-wrap:wrap;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.hist b{min-width:58px}
+a.btn{display:inline-grid;place-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:#c8321a;color:#fff;font-weight:700;text-decoration:none}
+.sev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:8px;margin:12px 0}.sev button{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;text-align:left;padding:8px 10px;font-size:14px;line-height:1.3}.sev button b{font-size:28px;line-height:1;color:var(--teal)}.sev .good{border-color:var(--ok);opacity:1;background:var(--soft)}.sev .good b{color:var(--ok)}.sev .hint{box-shadow:0 0 0 3px var(--gold)}
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 290px;gap:14px;padding:0 20px 24px;max-width:1560px;margin:auto;align-items:start}
+.pan{background:var(--pan);border-radius:14px;padding:14px}
+h2{font-size:18px;margin:0 0 8px;line-height:1.3}h3{font-size:15px;margin:14px 0 4px;color:var(--mut);font-weight:700}
+/* left */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:10px;margin-bottom:8px}
+.tabs button{border:0;background:none;padding:6px}.tabs button[aria-selected=true]{background:var(--btn);color:#fff;font-weight:700}
+#left{max-height:calc(100vh - 100px);overflow:auto}
+#steps button{display:flex;gap:8px;width:100%;text-align:left;border:0;padding:8px;border-radius:8px;align-items:center;line-height:1.35;font-size:15px}
+#steps button.now{background:var(--gold);color:#2b2100;font-weight:700}
+#steps button:disabled{opacity:1}
+#steps button.done{color:var(--mut)}
+#steps button.no{animation:shake .3s}
+.mk{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:12px;line-height:1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:11px 0;font-weight:700}details p,details ul{margin:0 0 12px;padding:0;font-size:15px}details ul{padding-left:20px}
+/* stage */
+#stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px 14px 0 0;background:#9db7b5}
+#cam{position:absolute;inset:0;transition:transform 1s cubic-bezier(.3,.7,.2,1);transform-origin:50% 47%}
+#cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}#cam img.on{opacity:1}
+.hot{position:absolute;width:46px;height:46px;min-height:0;margin:-23px;border-radius:50%;padding:0;border:3px solid #fff;background:#07656dcc;color:#fff;font-size:13px;font-weight:700;box-shadow:0 0 0 0 #ffd45c;animation:pul 1.5s infinite}
+.hot.ok{background:#19703f;animation:none}
+@keyframes pul{to{box-shadow:0 0 0 16px #ffd45c00}}
+#mon{position:absolute;right:10px;top:10px;background:#031d20e6;color:#fff;border-radius:10px;padding:8px 12px;display:grid;grid-template-columns:auto auto;gap:0 14px;font-size:13px;line-height:1.25}
+#mon b{font-size:26px;display:block;font-variant-numeric:tabular-nums;color:#6fe9e0}#mon b.bad{color:#ff8a70}#mon canvas{grid-column:1/-1;width:140px;height:26px}
+#air{position:absolute;left:10px;top:10px;width:25%;max-width:180px;height:calc(100% - 74px);background:#fff4ef;border-radius:10px;border:2px solid #fff}
+#cap{position:absolute;left:0;right:0;bottom:0;padding:26px 16px 10px;background:linear-gradient(#0000,#031d20e6);color:#fff;font-size:16px;line-height:1.4;pointer-events:none}
+#act{border-radius:0 0 14px 14px;min-height:210px}
+#act p{margin:0 0 10px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.opts button{text-align:left}.opts [aria-pressed=true]{border-color:var(--teal);background:var(--soft);box-shadow:inset 0 0 0 1px var(--teal);font-weight:700}
+.opts .bad{border-color:var(--red);color:var(--red)}.opts .good{border-color:var(--ok);color:var(--ok);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft)}#fb.bad{color:var(--red)}#fb.good{color:var(--ok)}
+.big{font-size:40px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:#e0482c;margin:0}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--btn)}
+.su{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center}
+/* right */
+#right{display:grid;gap:14px}
+.dev.live{box-shadow:0 0 0 4px var(--gold)}
+#gauge{display:block;width:100%;max-width:250px;margin:auto;touch-action:none;cursor:grab}
+.seg{display:flex;gap:4px}.seg button{flex:1;padding:4px;font-size:14px}.seg button[aria-pressed=true]{background:var(--btn);color:#fff}
+.o2{display:grid;grid-template-columns:70px 1fr;gap:12px}
+.rd{display:flex;justify-content:space-between;font-size:15px}.rd b{font-size:20px}
+label{font-size:15px;font-weight:500}
+select,input[type=text],input[type=password]{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--pan);padding:6px 10px}
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.err{padding-left:20px;margin:6px 0}.err li{margin-bottom:6px}
+footer{color:#cfe6e5;font-size:14px;padding:0 20px 28px;max-width:1560px;margin:auto}footer a{color:#fff}
+@media(max-width:1180px){main{grid-template-columns:1fr 1fr}#mid{grid-column:1/-1;order:-1}#right{order:0}#left{order:1;max-height:none}}
+@media(max-width:620px){main{grid-template-columns:minmax(0,1fr);padding:0 16px 20px}header,footer{padding-inline:16px}#stage{aspect-ratio:4/3.6}#mon b{font-size:20px}#mon canvas{width:104px}#mon{padding:6px 9px;gap:0 10px}.modes{width:100%;flex-wrap:wrap}.modes a{flex:1 0 100%}.modes button{flex:1;padding:6px}#cap{font-size:15px}#air{width:31%}.su{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<section id="home" aria-label="首頁"><img src="img/home.jpg" alt="護理教師在病房使用平板，後方病床上有氣切病人"><form id="hf"><h1>氣切抽痰模擬病房</h1>
+<div class="who"><div><label for="h-c">班級</label><input type="text" id="h-c" maxlength="20" autocomplete="off"></div><div><label for="h-id">學號</label><input type="text" id="h-id" maxlength="20" autocomplete="off" required></div></div>
+<div><label for="h-n">姓名</label><input type="text" id="h-n" maxlength="20" autocomplete="off" required></div>
+<div><label for="h-p">課程密碼</label><input type="password" id="h-p" maxlength="40" autocomplete="off" required></div>
+<button class="pri" id="hb">進入模擬病房</button><p id="hm" role="alert"></p>
+</form></section>
+<header><h1>氣切抽痰模擬病房</h1>
+<div class="modes" id="modes"><a class="vid" href="https://youtu.be/NtNcSL1RZOE" target="_blank" rel="noopener">技術示範影片</a><button data-m="demo">看示範</button><button data-m="learn">跟著做</button><button data-m="test">挑戰</button></div>
+<button id="me">填寫姓名</button>
+<button id="snd" aria-pressed="true">聲音：開</button></header>
+<main>
+<section class="pan" id="left" aria-label="技術步驟與注意事項">
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">技術步驟</button><button role="tab" id="t2" aria-selected="false">注意事項</button></div>
+<div id="steps"></div><div id="notes" hidden></div></section>
+<section id="mid">
+<div id="stage"><div id="cam"></div>
+<svg id="air" viewBox="0 0 100 200" hidden role="img" aria-label="氣管剖面與抽吸管位置"></svg>
+<div id="mon"><span>SpO₂ %<b id="sp">93</b></span><span>心跳<b id="hr">96</b></span><canvas id="wave" width="280" height="52"></canvas></div>
+<div id="cap"></div></div>
+<div class="pan" id="act"></div></section>
+<section id="right" aria-label="儀器">
+<div class="pan dev" id="dg"><h2>抽吸壓力計</h2>
+<div class="seg" id="kind"><button data-k="wall">壁式 mmHg</button><button data-k="port">活動式 cmHg</button></div>
+<svg id="gauge" viewBox="0 0 240 240" role="img" aria-label="圓形抽吸壓力計"></svg>
+<input type="range" id="knob" min="0" max="100" step=".5" value="0" aria-label="壓力調節鈕">
+<button id="pinch" aria-pressed="false" style="width:100%">反摺軟管：未反摺</button></div>
+<div class="pan dev" id="do"><h2>氧氣設備</h2><div class="o2"><svg id="flow" viewBox="0 0 70 170" role="img" aria-label="氧氣流量表"></svg><div>
+<div class="rd"><span>流量</span><b id="fv"></b></div><input type="range" id="fr" min="0" max="15" step="1" aria-label="氧氣流量">
+<div class="rd"><span>FiO₂</span><b id="iv"></b></div><input type="range" id="ir" min="0" max="5" step="1" aria-label="氧氣濃度"></div></div></div>
+</section></main>
+<footer>情境：林香君女士（模擬個案），65 歲，因呼吸道狹窄阻塞入院作氣切造瘻口，現以 T-mask 接 All-purpose Nebulizer，痰多無法自行咳出。病人照片為 AI 生成之虛構人物。流程依「抽痰法 2026.02.26」評分表；實際執行請依醫囑、機構規範與教師指導。</footer>
+<dialog id="vd" aria-labelledby="vt"><h2 id="vt">技術示範影片</h2><div id="vp"></div><div class="row"><button class="pri" id="vc">關閉影片</button><a class="btn" href="https://youtu.be/NtNcSL1RZOE" target="_blank" rel="noopener">在 YouTube 開啟</a></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><form id="wf"><h2 id="dt">先填寫學生資料</h2>
+<div class="who"><div><label for="w-c">班級</label><input type="text" id="w-c" maxlength="20" autocomplete="off"></div><div><label for="w-id">學號</label><input type="text" id="w-id" maxlength="20" autocomplete="off" required></div><div><label for="w-n">姓名</label><input type="text" id="w-n" maxlength="20" autocomplete="off" required></div></div>
+<div class="row"><button class="pri">儲存</button><button type="button" id="wx">先不填，只看示範</button></div></form>
+<div id="hs"></div></dialog>
+<script>
+{
+/* 學習歷程後台：貼上 Google Apps Script 網頁應用程式網址（…/exec）即啟用 */
+/* 獨立網址（GitHub Pages）可在頁內播放影片；Claude 頁面不允許嵌入，改開 YouTube */
+const EMBED=/\.github\.io$/.test(location.hostname);
+const BACKEND='https://script.google.com/macros/s/AKfycbzYbvciamHCbzC7OBd0PHuf9oiL3acHp6zU2YA929gYMHqQGSNPoOZVmjkXSLff5CvbjA/exec';
+const $=i=>document.getElementById(i),el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},wait=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>a[Math.random()*a.length|0],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const FI=[28,35,40,50,60,100];
+let S={mode:'learn',i:0,log:[],done:[],o:{f:8,i:2},f:8,fi:2,k:'wall',p:0,pin:false,sp:93,hr:96},run=0,hints=()=>S.mode!=='test';
+/* ---------- 聲音 ---------- */
+let AC,on=true,nz;
+const ac=()=>{if(!on)return null;try{AC=AC||new AudioContext();AC.resume();return AC}catch{return null}};
+function tone(f,d=.12,v=.08,t='sine'){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+function noise(freq,vol){const a=ac();if(!a)return null;const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(a.destination);s.start();return{s,g,a}}
+function suck(b){if(b&&!nz)nz=noise(1400,.12);if(!b&&nz){nz.s.stop();nz=null}}
+function breath(wet){const n=noise(wet?420:650,.0001);if(!n)return;const t=n.a.currentTime;for(const [s,v] of [[0,.22],[1.5,.13]]){n.g.gain.linearRampToValueAtTime(v,t+s+.5);n.g.gain.linearRampToValueAtTime(.0001,t+s+1.3)}n.s.stop(t+3);if(wet)for(let i=0;i<14;i++)setTimeout(()=>tone(90+Math.random()*60,.09,.12,'sawtooth'),200+i*170)}
+/* ---------- 步驟 ---------- */
+const PH=['準備','抽痰前','抽吸','善後與紀錄'];
+const T=[
+{p:0,t:'工作前洗手',s:'濕洗手約 40～60 秒，乾洗手約 20～30 秒。搓手口訣：內、外、夾、弓、大、立、腕。',img:'mask',ui:wash},
+{p:0,t:'核對病人身分',s:'核對床頭卡與手圈，使用兩種辨識方式：姓名與出生年月日，並自我介紹。',img:'mask',z:[50,35,1.25],ui:b=>pick(b,'你要用哪兩種資料辨識林女士？（選 2 項）',[['姓名',1],['出生年月日',1],['床號',0,'床號會因轉床改變，不能作為辨識依據。'],['診斷名稱',0,'同病房可能有相同診斷的病人。']],1)},
+{p:0,t:'解釋目的與溝通方式',s:'向病人或家屬說明目的及過程。氣切病人不易發聲，請以眨眼或舉手表達。',img:'mask',z:[50,30,1.4],ui:b=>pick(b,'抽痰時林女士若不舒服，應請她怎麼表達？',[['眨眼睛或舉手示意',1],['大聲叫護理師',0,'氣切後氣流不經聲帶，多半無法發聲。'],['忍耐到抽完再說',0,'不適可能是缺氧徵兆，必須能即時反應。']])},
+{p:0,t:'聽診兩側肺部與氣道',s:'胸骨角兩側肺部各一點，再聽氣道。每點聽完整一次吸氣與吐氣，注意隱私，不隔衣聽診。',img:'mask',z:[50,60,1.3],ui:b=>listen(b,true)},
+{p:0,t:'評估血氧',s:'以脈衝式血氧機測量血氧濃度，作為抽痰前的基準值。',img:'base',z:[40,75,1.35],ui:b=>{const v=S.sp;pick(b,'看右上方監視器，林女士目前的 SpO₂ 是多少？',shuf([[v+' %',1],[S.hr+' %',0,'那是心跳數值，請看 SpO₂ 欄。'],['89 %',0,'請再看一次監視器。']]))}},
+{p:1,t:'察看原始氧氣設定',s:'先記住目前氧氣流量與濃度，抽痰後要調回原來的設定。',img:'mask',dev:'do',ui:b=>{const o=S.o;pick(b,'看氧氣設備，記住目前設定。待會要靠記憶調回來。',shuf([[`${o.f} L/min、FiO₂ ${FI[o.i]}%`,1],[`${o.f+3} L/min、FiO₂ ${FI[o.i]}%`,0,'再看一次流量。'],[`${o.f} L/min、FiO₂ ${FI[o.i+1]}%`,0,'再看一次濃度。']]))}},
+{p:1,t:'測試抽吸器並調整壓力',s:'持續反摺軟管，轉動調節鈕。壁式 120～150 mmHg（12～15 cmHg），活動式 20～30 cmHg，並口述壓力值與單位。',img:'mask',dev:'dg',ui:press},
+{p:1,t:'給 100% 氧氣至少 1 分鐘',s:'FiO₂ 調至 100%，氧氣流量調至 full（至少 10 L/min 以上），至少 1 分鐘。',img:'mask',dev:'do',ui:b=>oxy(b,true)},
+{p:2,t:'取下 T-mask',s:'取下 T-mask，露出氣切造瘻口。',img:'mask',z:[50,48,1.5],ui:b=>spot(b,'點選病人頸部的 T-mask 將它取下。',[[50,50,'取下']],()=>show('base'))},
+{p:2,t:'戴無菌手套並接上抽吸管',s:'打開抽吸管包，戴無菌手套，取出抽吸管接上連接管。先後可調整，全程保持無菌。',img:'base',ui:sterile},
+{p:2,t:'第一次抽吸氣切口',s:'不按控制口插入；碰到阻力後回抽 1 cm（約 12～13 cm）；按住控制口，旋轉抽出，不超過 10～15 秒。',img:'suction',z:[50,48,1.45],ui:b=>suction(b,false)},
+{p:2,t:'放回 T-mask 給氧 1 分鐘',s:'每次抽吸後立即放回 T-mask，給 100% 氧氣 1 分鐘，觀察血氧回升。',img:'mask',ui:b=>rest(b)},
+{p:2,t:'第二次抽吸氣切口',s:'重複抽吸步驟。隨時觀察呼吸窘迫或發紺，一出現就立即停止。',img:'suction',z:[50,48,1.45],ui:b=>{show('base');suction(b,true)}},
+{p:2,t:'再次給氧 1 分鐘',s:'放回 T-mask，給 100% 氧氣 1 分鐘。',img:'mask',ui:b=>rest(b)},
+{p:2,t:'視需要抽鼻、再抽口腔',s:'氣管抽吸後，視需要抽鼻腔（深入 8 吋，約 20 cm），最後才抽口腔。',img:'mask',z:[50,25,1.7],ui:b=>order(b,'依正確順序點選抽吸部位。',['氣管（已完成）','鼻腔','口腔'],'順序是氣管 → 鼻腔 → 口腔。先抽較髒的部位再碰氣管，會把細菌帶入下呼吸道。')},
+{p:3,t:'丟棄抽吸管',s:'抽吸管捲成環狀，手套反摺完整包住抽吸管，棄於感染性垃圾桶。',img:'mask',ui:b=>pick(b,'抽吸管已捲好，手套反摺包住後要丟到哪裡？',[['感染性垃圾桶',1],['一般垃圾桶',0,'沾有痰液，屬感染性廢棄物。'],['針具收集盒',0,'收集盒用於尖銳物。'],['沖洗後留著下次用',0,'無菌抽吸管為單次使用。']])},
+{p:3,t:'清洗軟管並關機',s:'用軟管抽清水，清洗後以抽痰管紙套包覆遠端，再關掉抽吸器。',img:'mask',ui:b=>order(b,'依正確順序點選。',['用軟管抽清水沖洗','以抽痰管紙套包覆軟管遠端','關掉抽吸器開關'],'先抽水清洗，再包覆遠端保持清潔，最後關機。',()=>{S.p=0;$('knob').value=0;gauge()})},
+{p:3,t:'調回原來的氧氣設定',s:'把氧氣流量與濃度調回抽痰前的設定，避免長時間吸入過高濃度氧氣。',img:'mask',dev:'do',ui:b=>oxy(b,false)},
+{p:3,t:'再次聽診與評估血氧',s:'以聽診器評估呼吸音是否改善，並持續監測血氧。',img:'happy',z:[50,60,1.3],ui:b=>listen(b,false)},
+{p:3,t:'護理指導',s:'依個別情況指導分泌物管理，例如多翻身、多喝水，協助痰液排出。',img:'happy',z:[50,30,1.3],ui:b=>pick(b,'哪些是適合林女士的指導？（選 2 項）',[['多翻身，幫助痰液排出',1],['無禁忌時多喝水，稀釋痰液',1],['少喝水以減少痰量',0,'水分不足會讓痰更黏稠難咳。'],['整天平躺少活動',0,'缺乏活動會使分泌物滯留。']],1)},
+{p:3,t:'整理單位並洗手',s:'整理病人單位與用物，工作後再次洗手。',img:'happy',ui:wash},
+{p:3,t:'完成紀錄',s:'記錄日期、時間、技術名稱、痰液量色性質、呼吸音、抽痰時反應、職稱與簽名。',img:'happy',ui:record}];
+const N=[['抽吸壓力',['壁式：120～150 mmHg，等於 12～15 cmHg','活動式：20～30 cmHg','測試時軟管要持續反摺，錶針才會顯示真正的壓力','壓力過低抽不乾淨；過高會傷害氣管黏膜']],
+['抽吸深度',['碰到阻力後回抽 1 cm','約 5 吋，12～13 cm；抽鼻深入 8 吋','實際做的深度要與口述一致','插入時抽痰管勿碰觸氣切洞口外緣']],
+['抽吸時間',['每次不超過 10～15 秒','兩次之間給 100% 氧氣 1 分鐘']],
+['無菌原則',['戴無菌手套的手只碰無菌抽吸管','另一手拿連接管、按控制口','先抽氣管，才抽鼻，最後抽口腔']],
+['何時立即停止',['出現呼吸窘迫或發紺','立即停止抽吸，放回 T-mask 給氧並觀察']],
+['保護黏膜',['插入時拇指不按控制口，無吸力','抽出時按住控制口，以拇、食、中指輕輕旋轉']],
+['抽吸瓶接法',['短管：接瓶蓋「Vacuum」開口，另一端接壓力錶','長管：接瓶蓋「Patient」開口']],
+['甦醒球使用',['虎口朝內握住球中間，不留縫隙','配合病人吸氣擠壓，約擠壓 1/3～2/3','成人每分鐘 12～16 次，約 4 秒 1 次；吸吐比約 1：2']],
+['洗手口訣',['內：手心對手心','外：手背','夾：指縫','弓：指背','大：大拇指','立：指尖','腕：手腕','濕洗手 40～60 秒，乾洗手 20～30 秒','手部有明顯髒汙或沾到血液、體液時，要用濕洗手']],
+['儀態與關懷',['服裝整潔、指甲短淨','態度從容，隨時關心病人反應']]];
+$('notes').innerHTML=N.map(([a,b])=>`<details><summary>${a}</summary><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('');
+/* ---------- 畫面 ---------- */
+const IM=['base','mask','suction','distress','happy'],ALT={base:'病人半坐臥於病床，頸部有氣切管',mask:'病人戴著 T-mask',suction:'戴無菌手套的手將抽吸管插入氣切口',distress:'病人眉頭緊皺、嘴唇發紫',happy:'病人戴著 T-mask，表情舒適'};
+$('cam').innerHTML=IM.map(n=>`<img src="img/${n}.jpg" id="im-${n}" alt="${ALT[n]}">`).join('');
+function show(n){for(const x of IM){$('im-'+x).classList.toggle('on',x===n);$('im-'+x).setAttribute('aria-hidden',x!==n)}}
+function zoom(z){const c=$('cam');if(z)c.style.transformOrigin=z[0]+'% '+z[1]+'%';c.style.transform=z?`scale(${z[2]})`:''}
+function vit(){$('sp').textContent=Math.round(S.sp);$('hr').textContent=Math.round(S.hr);$('sp').classList.toggle('bad',S.sp<90)}
+function air(d,th,mu=1,round=0){const y=18+d*8.6;$('air').innerHTML=`<path d="M36 0V136L8 186 22 198 50 156 78 198 92 186 64 136V0Z" fill="#f3a898"/><path d="M41 0V138L14 187 20 192 50 146 80 192 86 187 59 138V0Z" fill="#fbe1da"/>${[14,32,50,68,86,104,122].map(v=>`<path d="M36 ${v}H41M59 ${v}H64" stroke="#c96f60" stroke-width="5"/>`).join('')}${mu>0?`<g fill="#d3b53c" opacity="${mu}"><ellipse cx="45" cy="112" rx="5" ry="8"/><ellipse cx="55" cy="126" rx="4" ry="7"/><ellipse cx="47" cy="132" rx="5" ry="6"/></g>`:''}${d>0?`<path d="M50 0V${y}" stroke="${th?'#c8321a':'#2a7f94'}" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="${y}" r="4" fill="${th?'#c8321a':'#07474d'}"/>`:''}<text x="98" y="150" text-anchor="end" font-size="9" fill="#7a2c1f">分叉處</text><text x="98" y="${Math.min(130,Math.max(12,y))}" text-anchor="end" font-size="11" font-weight="700" fill="#07474d">${d>0?d.toFixed(1)+'cm':''}</text>`}
+let ph=0;const cv=$('wave').getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function wave(){cv.clearRect(0,0,280,52);cv.strokeStyle='#6fe9e0';cv.lineWidth=3;cv.beginPath();for(let x=0;x<280;x+=4){const u=((x/70*(S.hr/90)+ph)%1+1)%1,y=44-34*(u<.25?Math.sin(u*2*Math.PI):u<.7?Math.max(0,(.7-u)/.45)*(1-.25*Math.sin((u-.25)*14)):0);x?cv.lineTo(x,y):cv.moveTo(x,y)}cv.stroke();ph-=.018;if(!still)requestAnimationFrame(wave)}
+/* ---------- 壓力計 ---------- */
+const K={wall:{max:300,lo:120,hi:150,u:'mmHg',st:50},port:{max:60,lo:20,hi:30,u:'cmHg',st:10}};
+const full=()=>S.p/100*K[S.k].max,read=()=>Math.round(full()*(S.pin?1:.2));
+const pt=(v,r)=>{const a=(-225+270*v)*Math.PI/180;return[120+r*Math.cos(a),120+r*Math.sin(a)].map(n=>n.toFixed(1))};
+function gauge(){const k=K[S.k],v=read(),arc=(a,b,r)=>`M${pt(a,r)}A${r} ${r} 0 ${b-a>.667?1:0} 1 ${pt(b,r)}`;let t='';for(let i=0;i<=k.max;i+=k.st/5){const M=i%k.st===0,a=pt(i/k.max,92),b=pt(i/k.max,M?78:86);t+=`<path d="M${a}L${b}" stroke="#13282b" stroke-width="${M?3:1.2}"/>`;if(M){const c=pt(i/k.max,63);t+=`<text x="${c[0]}" y="${+c[1]+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#13282b">${i}</text>`}}
+const n=pt(v/k.max,80),q=pt(v/k.max+.6667,18);
+$('gauge').innerHTML=`<defs><linearGradient id="mt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3f7f7"/><stop offset="1" stop-color="#7f9699"/></linearGradient></defs><circle cx="120" cy="120" r="117" fill="url(#mt)"/><circle cx="120" cy="120" r="103" fill="#fff" stroke="#5d7578" stroke-width="2"/>${hints()?`<path d="${arc(k.lo/k.max,k.hi/k.max,97)}" stroke="#2c9a5b" stroke-width="9" fill="none"/>`:''}${t}<path d="M${q}L${n}" stroke="#e0482c" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="120" r="10" fill="#13282b"/><text x="120" y="172" text-anchor="middle" font-size="26" font-weight="900" fill="#13282b">${v}</text><text x="120" y="190" text-anchor="middle" font-size="14" fill="#13282b">${k.u}</text>`;
+$('pinch').textContent='反摺軟管：'+(S.pin?'反摺中':'未反摺');$('pinch').setAttribute('aria-pressed',S.pin);$('pinch').classList.toggle('pri',S.pin);
+for(const b of $('kind').children)b.setAttribute('aria-pressed',b.dataset.k===S.k)}
+const drag=e=>{if(!e.buttons)return;const r=$('gauge').getBoundingClientRect();let a=Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI+225;a=(a+360)%360;if(a>315)a=0;S.p=Math.min(100,a/2.7);$('knob').value=S.p;gauge()};
+$('gauge').onpointerdown=e=>{$('gauge').setPointerCapture(e.pointerId);drag(e)};$('gauge').onpointermove=drag;
+$('knob').oninput=e=>{S.p=+e.target.value;gauge()};
+$('pinch').onclick=()=>{S.pin=!S.pin;tone(300,.06);gauge()};
+$('kind').onclick=e=>{const k=e.target.dataset.k;if(k){S.k=k;gauge()}};
+function o2(){$('fv').textContent=S.f>=15?'Full':S.f+' L/min';$('iv').textContent=FI[S.fi]+'%';$('fr').value=S.f;$('ir').value=S.fi;const y=136-S.f*7.4;$('flow').innerHTML=`<path d="M20 12H50V146H20Z" rx="8" fill="#dff0f2" stroke="#6f8b8e" stroke-width="3"/><path d="M28 146H42V166H28Z" fill="#8fa5a8"/>${[0,5,10,15].map(v=>`<path d="M42 ${136-v*7.4}H50" stroke="#13282b" stroke-width="2"/><text x="54" y="${141-v*7.4}" font-size="12" style="fill:var(--ink)">${v}</text>`).join('')}<circle cx="32" cy="${y}" r="8" fill="#19703f"/><circle cx="30" cy="${y-3}" r="2.5" fill="#a8e6c0"/>`}
+$('fr').oninput=e=>{S.f=+e.target.value;o2()};$('ir').oninput=e=>{S.fi=+e.target.value;o2()};
+/* ---------- 回饋 ---------- */
+function fb(m,k=''){let f=$('fb');if(!f){f=el('<div id="fb" role="status"></div>');$('act').append(f)}f.className=k;f.textContent=m}
+function err(m,c=false){S.log.push({i:S.i,m,c});track();tone(170,.3,.12,'square');fb((c?'重大錯誤：':'')+m,'bad')}
+const score=()=>Math.max(0,100-S.log.reduce((a,l)=>a+(l.c?8:3),0));
+function finish(m){suck(false);tone(660,.12);setTimeout(()=>tone(880,.18),110);if(!S.done.includes(S.i))S.done.push(S.i);track();fb(m||'正確！'+T[S.i].s,'good');clearHot();list();
+const last=S.i===T.length-1,b=el(`<button class="pri" id="next">${last?'看成績':S.mode==='test'?'選擇下一步':'下一步'}</button>`);b.onclick=()=>last?end():S.mode==='test'?ask(S.i+1):go(S.i+1);const r=el('<div class="row"></div>');r.append(b);$('act').append(r);b.focus({preventScroll:true});save()}
+/* ---------- 互動元件 ---------- */
+const clearHot=()=>document.querySelectorAll('.hot').forEach(h=>h.remove());
+function pick(b,q,o,multi,fin=finish){const need=o.filter(x=>x[1]).length,sel=new Set();b.append(el(`<p>${q}</p>`));const g=el('<div class="opts"></div>');(multi?shuf(o):shuf(o)).forEach(x=>{const c=el(`<button>${x[0]}</button>`);c.onclick=()=>{if(!x[1]){c.classList.add('bad');c.disabled=true;return err(x[2])}c.classList.add('good');c.disabled=true;sel.add(x);if(sel.size===need){g.querySelectorAll('button').forEach(z=>z.disabled=true);fin()}else fb('正確，還有 '+(need-sel.size)+' 項。','good')};g.append(c)});b.append(g)}
+function order(b,q,a,why,cb){let n=a[0].includes('已完成')?1:0;b.append(el(`<p>${q}</p>`));const g=el('<div class="opts"></div>');shuf(a).forEach(x=>{const c=el(`<button>${x}</button>`);if(n&&x===a[0]){c.disabled=true;c.classList.add('good')}c.onclick=()=>{if(x!==a[n])return err(why);n++;c.disabled=true;c.classList.add('good');tone(520,.08);if(n===a.length){cb&&cb();finish()}};g.append(c)});b.append(g)}
+function spot(b,q,h,cb,each){b.append(el(`<p>${q}</p>`));let n=0;h.forEach(([x,y,t],i)=>{const c=el(`<button class="hot" style="left:${x}%;top:${y}%">${t}</button>`);c.onclick=()=>{if(c.classList.contains('ok'))return;c.classList.add('ok');n++;each&&each(i);if(n===h.length){cb&&cb();finish()}};$('cam').append(c)})}
+function listen(b,pre){if(!pre){S.sp=97;S.hr=84;vit()}spot(b,'在照片上點選聽診位置：兩側肺部與氣道。'+(on?'打開喇叭可聽到模擬呼吸音。':''),[[43,70,'右肺'],[57,70,'左肺'],[50,45,'氣道']],null,i=>{breath(pre);fb(pre?['右側：吸吐皆有痰音','左側：有痰音','氣道：明顯呼嚕音，需要抽痰'][i]:['右側：呼吸音清晰','左側：呼吸音清晰','氣道：痰音明顯減少'][i])})}
+const HW=[['內','手心對手心搓揉'],['外','手心搓手背，兩手交替'],['夾','手指交叉，搓洗指縫'],['弓','手指彎成弓形，搓指背'],['大','握住大拇指旋轉搓'],['立','指尖立在掌心搓'],['腕','旋轉搓洗手腕']];
+function wash(b){b.append(el('<p>選擇這次要練習的洗手方式。手部有明顯髒汙或沾到血液、體液時，要用濕洗手。</p>'));const g=el('<div class="opts"><button>濕洗手（40～60 秒）</button><button>乾洗手（20～30 秒）</button></div>');b.append(g);[...g.children].forEach((c,k)=>c.onclick=()=>{$('act').innerHTML=`<h2>${T[S.i].t}：${k?'乾洗手':'濕洗手'}</h2>`;S.hand=k?'乾洗手':'濕洗手';rub(b,k)})}
+function rub(b,dry){const id=run,[lo,hi,x]=dry?[20,30,3]:[40,60,4],o=HW.map((v,i)=>i),A=dry?'取足量乾洗手液':'沖濕雙手並抹洗手液',Z=dry?'已搓到全乾':'沖水並擦乾';
+b.append(el(`<p>按「${A}」開始計時，依口訣順序點選七個動作，做完並達到 ${lo}～${hi} 秒後按「${Z}」。時鐘以 ${x} 倍速進行。</p>`));
+const n=el('<div class="big">0 秒</div>'),bar=el('<div class="bar" style="margin-top:8px"><i></i></div>'),g=el('<div class="sev"></div>'),c=el(`<button class="pri">${A}</button>`);let t=0,go=0,k=0,last;
+const B=(hints()?o:shuf(o)).map(i=>{const e=el(`<button disabled><b>${HW[i][0]}</b><span>${HW[i][1]}</span></button>`);e.onclick=()=>{if(i!==k)return err(`洗手口訣順序是${hints()?'內、外、夾、弓、大、立、腕':'什麼？再想一想'}。`);k++;e.disabled=true;e.classList.add('good');tone(420+k*50,.08);mark();if(k===7)fb(t<lo?`七個動作完成，繼續搓揉到至少 ${lo} 秒。`:'七個動作完成，時間也足夠了。','good')};e.i=i;g.append(e);return e});
+const mark=()=>B.forEach(e=>e.classList.toggle('hint',hints()&&go&&e.i===k));
+const tk=()=>{if(!go||id!==run)return;const y=performance.now();t+=(y-last)/1000*x;last=y;n.textContent=Math.floor(t)+' 秒';bar.firstChild.style.width=Math.min(100,t/hi*100)+'%';requestAnimationFrame(tk)};
+c.onclick=()=>{if(!go){go=1;last=performance.now();c.textContent=Z;B.forEach(e=>e.disabled=false);mark();tk();return}const v=Math.floor(t);if(k<7)return err(`洗手口訣還沒做完，還差 ${7-k} 個動作。`);if(v<lo)return err(`只搓了 ${v} 秒。${dry?'乾':'濕'}洗手需 ${lo}～${hi} 秒。`);go=0;c.remove();finish(`${dry?'乾':'濕'}洗手完成，共 ${v} 秒，內、外、夾、弓、大、立、腕都做到了。${v>hi?`一般約 ${lo}～${hi} 秒即可。`:''}`)};b.append(n,bar,g,c)}
+const SN={wall:'壁式抽吸器',port:'活動式抽吸器'};
+/* 跟著做：自選種類，完成後可接著練另一種；挑戰：隨機指定 */
+function press(b){S.p=0;$('knob').value=0;S.pin=false;gauge();if(!hints())return setp(b,rnd(['wall','port']));
+b.append(el('<p>選擇這次要練習的抽吸器。兩種的單位和壓力範圍都不同，建議都練一次。</p>'));const g=el('<div class="opts"><button>壁式抽吸器（120～150 mmHg）</button><button>活動式抽吸器（20～30 cmHg）</button></div>');b.append(g);[...g.children].forEach((c,i)=>c.onclick=()=>setp(b,['wall','port'][i]))}
+function setp(b,kind,second){const nm=SN[kind];b.innerHTML=`<h2>${T[S.i].t}${hints()?'：'+nm:''}</h2>`;$('dg').classList.add('live');S.p=0;$('knob').value=0;S.pin=false;S.k=kind;gauge();b.append(el(`<p>${hints()?'這次練習':'這間病房使用'}<strong>${nm}</strong>。先反摺軟管，再拖曳圓形壓力計的指針${hints()?'到綠色範圍':'到正確壓力'}，然後口述壓力值與單位。</p>`));const want=S.k,c=el('<button class="pri">壓力調好了</button>');b.append(c);c.onclick=()=>{const k=K[want],v=read();if(S.k!==want)return err('你切換到另一種抽吸器了，請選回'+nm+'。');if(!S.pin)return err('軟管沒有反摺，錶上不是真正的抽吸壓力。');if(v<k.lo)return err(`${v} ${k.u} 太低，痰液抽不乾淨。`);if(v>k.hi)return err(`${v} ${k.u} 太高，會損傷氣管黏膜。`,true);c.remove();$('dg').classList.remove('live');const box=el('<div></div>');b.append(box);const oth=k.u==='mmHg'?'cmHg':'mmHg';pick(box,'壓力正確！請口述壓力值與單位。',[[`「${v} ${k.u}」`,1],[`「${v} ${oth}」`,0,'單位錯誤。1 cmHg = 10 mmHg，差了 10 倍。'],[`「大約 ${v}，沒有單位」`,0,'壓力值與單位都要口述。']],0,()=>{finish();if(hints()&&!second){const o=kind==='wall'?'port':'wall',x=el(`<button>接著練${SN[o]}</button>`);x.onclick=()=>setp(b,o,true);$('next').after(x)}})}}
+function minute(b,done,sp){const id=run,n=el('<div class="big">0 秒</div>'),bar=el('<div class="bar" style="margin-top:12px"><i></i></div>');b.append(n,bar);const t0=performance.now(),a=S.sp,h=S.hr;const f=()=>{if(id!==run)return;const t=Math.min(60,(performance.now()-t0)/90);n.textContent=Math.floor(t)+' 秒';bar.firstChild.style.width=t/.6+'%';S.sp=a+(sp-a)*t/60;S.hr=h+(88-h)*t/60;vit();t<60?requestAnimationFrame(f):done()};f()}
+function oxy(b,up){b.append(el(`<p>${up?'在氧氣設備上調整濃度與流量，為抽痰做準備。':'抽痰完成。把流量與濃度調回抽痰前的原始設定，還記得嗎？'}</p>`));const c=el('<button class="pri">設定完成</button>');b.append(c);let miss=0;c.onclick=()=>{if(up){if(FI[S.fi]!==100)return err('FiO₂ 要調至 100%。');if(S.f<10)return err('流量要調至 full，至少 10 L/min 以上。');c.remove();$('do').classList.remove('live');fb('設定正確，給氧計時中（10 倍速）。','good');minute(b,()=>finish('已給 100% 氧氣 1 分鐘，血氧上升。'),98)}else{if(S.f!==S.o.f||S.fi!==S.o.i)return err('與原始設定不同。'+(++miss>1||hints()?`原設定是 ${S.o.f} L/min、FiO₂ ${FI[S.o.i]}%。`:'再回想看看。'));c.remove();$('do').classList.remove('live');finish()}}}
+function rest(b){show('mask');b.append(el('<p>T-mask 已放回，給 100% 氧氣中。觀察監視器上的血氧變化（10 倍速）。</p>'));minute(b,()=>finish('血氧回升，病人呼吸平順。'),98)}
+function sterile(b){const q=[['抽吸管包打開了，手套也戴好了。戴無菌手套的手可以碰什麼？',[['無菌抽吸管',1],['抽吸器連接管',0,'連接管外側不是無菌的，手套會被汙染。'],['病人的被單',0,'被單不是無菌的，手套會被汙染，需重新戴。']]],['接上抽吸管時，另一隻手負責什麼？',[['拿連接管並控制抽吸口',1],['扶住抽吸管前端',0,'這隻手不是無菌的，抽吸管前端會被汙染。']]]];b.append(el('<p></p>'));const box=el('<div></div>');b.append(box);const f=finish;let k=0;const nx=()=>{box.innerHTML='';const [t,o]=q[k];box.append(el(`<p>${t}</p>`));const g=el('<div class="opts"></div>');shuf(o).forEach(x=>{const c=el(`<button>${x[0]}</button>`);c.onclick=()=>{if(!x[1]){c.disabled=true;c.classList.add('bad');return err(x[2],true)}tone(520,.08);if(++k<q.length){fb('正確。','good');nx()}else{g.querySelectorAll('button').forEach(z=>z.disabled=true);c.classList.add('good');f()}};g.append(c)});box.append(g)};nx()}
+function suction(b,event){const id=run;show('base');$('air').toggleAttribute('hidden',false);let d=0,th=false,rot=0,t=0,st=false,good=0,all=0,ev=0,evT=0,mu=1,hit=false,over=false,last=performance.now();const seen={};const once=(k,m,c)=>{if(!seen[k]){seen[k]=1;err(m,c)}};
+b.append(el(`<div class="su"><div><label for="dep">抽吸管深度：往右插入，往左抽出</label><input type="range" id="dep" min="0" max="15" step=".1" value="0"></div><div><div class="big" id="tm">0.0 秒</div></div></div>`));
+const r=el('<div class="row"><button id="out1">抽出 1 cm</button><button id="in1">插入 1 cm</button><button id="thumb" aria-pressed="false">拇指按住控制口</button><button id="rot">旋轉抽吸管</button><button id="stop" class="dan">立即停止並給氧</button></div>');b.append(r);
+fb(event?'再抽吸一次。眼睛要看病人和監視器，不要只看管子。':hints()?'先不要按控制口，把抽吸管往右插入，直到碰到阻力。':'開始抽吸。');
+const mv=v=>{if(over)return;v=Math.max(0,Math.min(15,v));if(v>14){v=14;if(!hit){hit=true;tone(220,.15);fb('碰到阻力了！回抽 1 cm 再開始抽吸。')}}
+if(v>d+.05&&th)once('ins','插入時按住了控制口。帶著吸力插入會傷害黏膜並抽走氧氣。',true);
+if(v<d&&d>1){all+=d-v;if(th){good+=d-v;mu=Math.max(0,mu-(d-v)/10)}}d=v;$('dep').value=d;air(d,th,mu);show(ev?'distress':d>.3?'suction':'base');
+if(hit&&d<=13.1&&!st&&!th&&hints())fb('深度正確（12～13 cm）。按住控制口，一邊旋轉一邊抽出。');
+if(d<=.3&&all>5&&!ev)close()};
+const reset=m=>{over=true;suck(false);setTimeout(()=>{if(id===run){clearHot();S.sp=96;S.hr=92;vit();$('act').innerHTML=`<h2>${T[S.i].t}</h2>`;suction($('act'),event);fb(m)}},2200)};
+const close=()=>{over=true;suck(false);if(!st||good/all<.6){err('抽出時要持續按住控制口才有吸力，這次沒有抽到痰。');return reset('已給氧恢復，再試一次。')}if(rot<3)err('抽出時要輕輕旋轉抽吸管，才能抽到各方向的痰液並保護黏膜。');$('air').toggleAttribute('hidden',true);r.remove();show('base');finish(`抽吸 ${t.toFixed(1)} 秒，抽出中量黃色黏稠痰液。`+(t>10?'接近上限，下次可再快一些。':'時間掌握得很好。'))};
+$('dep').oninput=e=>mv(+e.target.value);$('in1').onclick=()=>mv(d+1);$('out1').onclick=()=>mv(d-1);
+$('thumb').onclick=()=>{if(over)return;th=!th;$('thumb').setAttribute('aria-pressed',th);$('thumb').classList.toggle('pri',th);$('thumb').textContent=th?'控制口已按住（有吸力）':'拇指按住控制口';suck(th);air(d,th,mu);if(th&&!st&&d>.3){if(d>13.3)once('deep','還頂著阻力就開始抽吸。應先回抽 1 cm，避免吸住黏膜。',true);else if(d<11.5)once('shal',`只有 ${d.toFixed(1)} cm，深度不足。應插入約 12～13 cm。`);st=true}};
+$('rot').onclick=()=>{if(over)return;rot++;tone(420,.05,.05);$('rot').textContent=`旋轉抽吸管（${rot}）`};
+$('stop').onclick=()=>{if(over)return;if(ev){over=true;suck(false);$('air').toggleAttribute('hidden',true);r.remove();show('mask');finish('反應正確！出現呼吸窘迫或發紺，立即停止抽吸、移除抽吸管並給氧。')}else if(d<=.3)fb('還沒開始抽吸，病人狀況穩定。');else{over=true;suck(false);show('mask');reset('病人目前穩定，已先給氧恢復。準備好再試一次。');fb('已停止抽吸並給氧。')}};
+const tick=()=>{if(id!==run||over)return;const x=performance.now(),dt=Math.min(.1,(x-last)/1000);last=x;if(d>.3){t+=dt;S.sp-=dt*(ev?1.6:t>10?1:.35);S.hr+=dt*(ev?3:.6);S.sp=Math.max(80,S.sp)}
+const tm=$('tm');tm.textContent=t.toFixed(1)+' 秒';tm.style.color=t>10?'var(--red)':'';
+if(event&&!ev&&d>.3&&((st&&th&&t>3)||t>7)){ev=1;S.sp=Math.min(S.sp,89);S.hr=118;show('distress');tone(980,.4,.12,'square');fb(hints()?'林女士皺眉、嘴唇發紫！你該怎麼做？':'注意病人！','bad')}
+if(ev){evT+=dt;if(Math.floor(evT*2)!==Math.floor((evT-dt)*2))tone(980,.1,.07,'square');if(evT>6){vit();err('病人發紺卻沒有立即停止抽吸。',true);show('mask');return reset('已給氧恢復，再試一次。這次盯緊血氧與嘴唇顏色。')}}
+else if(t>15){err('抽吸超過 15 秒，造成低血氧。',true);show('distress');return reset('已給氧恢復，再試一次。')}
+vit();requestAnimationFrame(tick)};air(0,false);tick()}
+function record(b){const d=new Date(),z=n=>String(n).padStart(2,'0');const Q=[['amt','痰液量',['中量','少量','大量'],0],['col','痰液顏色',['黃色','透明','鮮紅'],0],['tex','痰液性質',['黏稠','稀薄如水','泡沫狀'],0],['bs','抽痰後呼吸音',['兩側清晰，痰音減少','兩側痰音明顯','無呼吸音'],0],['re','抽痰時反應',['第二次抽吸時發紺、SpO₂ 下降，停止並給氧後恢復','全程無不適','病人說很舒服'],0]];
+b.append(el('<p>回想剛才的情況，完成紀錄。痰液特徵在第一次抽吸後出現過。</p>'));const g=el('<div class="rec"></div>');Q.forEach(([i,l,o])=>g.append(el(`<div><label for="r-${i}">${l}</label><select id="r-${i}"><option value="">請選擇</option>${shuf(o).map(x=>`<option>${x}</option>`).join('')}</select></div>`)));g.append(el('<div><label for="r-role">職稱</label><select id="r-role"><option value="">請選擇</option><option>護生</option><option>護理師</option></select></div>'),el('<div><label for="r-name">簽名</label><input type="text" id="r-name" autocomplete="off" maxlength="20"></div>'));
+const c=el('<div class="row"><button class="pri">送出紀錄</button></div>');b.append(g,c);c.firstChild.onclick=()=>{for(const [i,l,o] of Q){const v=$('r-'+i).value;if(!v)return fb('還沒填：'+l);if(v!==o[0])return err(`「${l}」與剛才的情況不符，請再想想。`)}if(!$('r-role').value||!$('r-name').value.trim())return fb('紀錄需有職稱與簽名。');S.rec=`${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}　氣切造瘻口抽痰。抽出中量、黃色、黏稠痰液。抽痰後呼吸音：兩側清晰，痰音減少。反應：${Q[4][2][0]}。　${$('r-role').value} ${$('r-name').value.trim()}`;g.querySelectorAll('select,input').forEach(x=>x.disabled=true);c.remove();finish(S.rec)}}
+/* ---------- 學生資料與學習歷程 ---------- */
+const CAT=[[/只搓了/,'洗手時間不足'],[/口訣/,'洗手步驟錯誤'],[/沒有反摺/,'未反摺軟管'],[/抽吸器了/,'選錯抽吸器'],[/太低/,'抽吸壓力過低'],[/太高/,'抽吸壓力過高'],[/單位/,'壓力單位錯誤'],[/順序不對/,'技術順序錯誤'],[/順序是|先抽水/,'操作順序錯誤'],[/插入時按住/,'插入時有吸力'],[/頂著阻力/,'未回抽 1 公分'],[/深度不足/,'抽吸深度不足'],[/持續按住/,'抽出時無吸力'],[/輕輕旋轉/,'未旋轉抽吸管'],[/發紺卻/,'發紺未立即停止'],[/超過 15 秒/,'抽吸超過 15 秒'],[/汙染/,'違反無菌原則'],[/要調至/,'給氧設定錯誤'],[/原始設定不同/,'未調回原氧氣設定'],[/情況不符/,'紀錄不正確']];
+const cat=m=>(CAT.find(c=>c[0].test(m))||[0,'觀念題答錯'])[1],MD={demo:'看示範',learn:'跟著做',test:'挑戰'};
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let who=ls.get('suction-who',{}),hist=ls.get('suction-log',[]),want='';
+const newAt=()=>{S.at={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now()}};
+function track(){if(!who.n)return;if(!S.at)newAt();if(!S.done.length)return;const g={};S.log.forEach(l=>{const k=T[l.i].t+'|'+cat(l.m);g[k]=g[k]||[T[l.i].t,cat(l.m),0,l.c?1:0];g[k][2]++});
+const a={id:S.at.id,w:who.id,m:S.mode,t:S.at.t,d:Math.min(7200,Math.round((Date.now()-S.at.t)/1000)),s:S.mode==='demo'?0:score(),c:S.log.filter(l=>l.c).length,n:S.done.length,h:S.hand||'',e:Object.values(g).slice(0,25)};
+const i=hist.findIndex(x=>x.id===a.id);i<0?hist.unshift(a):hist[i]=a;hist=hist.slice(0,60);ls.set('suction-log',hist)}
+const mine=()=>hist.filter(a=>a.w===who.id),due=()=>mine().filter(a=>!a.sent&&(a.id!==S.at?.id||a.n===T.length)).slice(0,5);
+const pack=l=>JSON.stringify({v:1,c:who.c||'',i:who.id,n:who.n,a:l.map(a=>[a.id,MD[a.m],a.t,a.d,a.s,a.c,a.n,a.h,a.e])});
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+/* 先自動送出；若所在平台擋下背景連線，改由學生按連結送出 */
+async function send(box){box.innerHTML='';const l=due();if(!BACKEND){box.append(el('<p style="margin:10px 0 0;font-size:15px">紀錄存在這台裝置。老師的後台尚未啟用，請先用「複製成績」繳交。</p>'));return}if(!l.length){box.append(el('<p style="margin:10px 0 0">練習紀錄都已送出。</p>'));return}
+const ok=()=>{l.forEach(a=>a.sent=1);ls.set('suction-log',hist)};
+try{const q=await fetch(BACKEND,{method:'POST',body:pack(l)});if(!(await q.json()).ok)throw 0;ok();box.innerHTML='<p style="margin:10px 0 0">練習紀錄已自動送給老師。</p>'}
+catch{const r=el(`<div class="row"><a class="btn" target="_blank" rel="noopener">送出成績給老師</a><span>有 ${l.length} 筆尚未送出，按下後看到「已收到」才算完成。</span></div>`);r.firstChild.href=BACKEND+'?d='+b64(pack(l));r.firstChild.onclick=()=>{ok();setTimeout(()=>r.lastChild.textContent='若沒有看到「已收到」，可以再按一次。',300)};box.append(r)}}
+function me(){$('me').textContent=who.n?`${who.n}　我的紀錄`:'填寫姓名'}
+function card(){$('w-c').value=who.c||'';$('w-id').value=who.id||'';$('w-n').value=who.n||'';$('dt').textContent=who.n?'學生資料':'先填寫學生資料';$('wx').textContent=who.n?'關閉':'先不填，只看示範';const b=$('hs');b.innerHTML='';if(who.n){const l=mine(),f=l.filter(a=>a.m==='test'&&a.n===T.length);b.append(el(`<h2 style="margin-top:22px">我的練習紀錄</h2>`),el(`<p style="margin:0">練習 ${l.filter(a=>a.m!=='demo').length} 次，挑戰最高 ${f.length?Math.max(...f.map(a=>a.s))+' 分':'尚無成績'}。</p>`));const u=el('<ul class="hist"></ul>');l.slice(0,12).forEach(a=>{const d=new Date(a.t);u.append(el(`<li><b>${MD[a.m]}</b><span>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span>完成 ${+a.n}／${T.length} 步</span>${a.m==='demo'?'':`<span>${+a.s} 分</span>`}</li>`))});const s=el('<div></div>');b.append(u,s);if(l.length)send(s)}if(!$('dlg').open)$('dlg').showModal()}
+$('wf').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim();if(!v('w-id')||!v('w-n'))return;const chg=who.id&&who.id!==v('w-id');who={c:v('w-c'),id:v('w-id'),n:v('w-n')};ls.set('suction-who',who);me();$('dlg').close();if(want||chg||!S.at){const m=want||'learn';want='';start(m)}};
+$('wx').onclick=()=>{$('dlg').close();if(!who.n){want='';if(S.mode!=='demo'||!S.at){play=true;start('demo')}}else want=''};
+$('dlg').oncancel=e=>{if(!who.n){e.preventDefault();$('wx').click()}};
+$('me').onclick=card;me();
+/* ---------- 流程 ---------- */
+let bag=null;
+function list(){const h=$('steps');h.innerHTML='';const mk=(t,i,c)=>{const b=el(`<button class="${c}"><span class="mk">${S.done.includes(i)?'✓':''}</span><span>${t}</span></button>`);h.append(b);return b};
+if(S.mode==='test'){if(bag){h.append(el('<h2>下一步該做什麼？</h2>'));bag.forEach(i=>{mk(T[i].t,i,'').onclick=e=>{if(i===S.i){bag=null;return go(i)}const x=e.currentTarget;x.classList.remove('no');void x.offsetWidth;x.classList.add('no');err('順序不對。想想看，在「'+T[i].t+'」之前還缺了什麼？')}});h.append(el('<h3>已完成</h3>'))}
+T.forEach((s,i)=>{if(S.done.includes(i)||(!bag&&i===S.i))mk(s.t,i,i===S.i&&!bag?'now':'done').disabled=true});return}
+PH.forEach((p,k)=>{h.append(el(`<h3>${p}</h3>`));T.forEach((s,i)=>{if(s.p===k)mk(s.t,i,i===S.i?'now':S.done.includes(i)?'done':'').onclick=()=>S.mode==='demo'?demo(i):go(i)})})}
+function clean(){run++;suck(false);clearHot();au.pause();try{speechSynthesis.cancel()}catch{}$('air').toggleAttribute('hidden',true);document.querySelectorAll('.dev').forEach(d=>d.classList.remove('live'));$('act').innerHTML=''}
+function view(i){const s=T[i];S.i=i;show(s.img);zoom(s.z);if(s.dev)$(s.dev).classList.add('live');$('cap').textContent=S.mode==='test'?s.t:s.s}
+function seed(i){/* 跳到任一步時補上合理的生理與設備狀態 */const post=i>=7&&i<17;S.sp=i<7?93:i>=17?97:98;S.hr=i<7?96:88;if(i<=7||i>17){S.f=S.o.f;S.fi=S.o.i}else{S.f=15;S.fi=5}if(i>6&&i<16&&read()<K[S.k].lo){S.k='wall';S.p=45;S.pin=true;$('knob').value=45}vit();o2();gauge()}
+function go(i){clean();view(i);seed(i);list();const b=$('act');b.append(el(`<h2>${T[i].t}</h2>`));T[i].ui(b);save()}
+function ask(i){clean();S.i=i;const r=T.map((_,k)=>k).filter(k=>k>i&&T[k].t!==T[i].t);bag=shuf([i,...shuf(r.slice(0,6)).slice(0,3)]);zoom();$('cap').textContent='下一步該做什麼？';list();const b=$('act');b.append(el('<h2>選擇正確的下一步</h2>'));const g=el('<div class="opts"></div>');[...bag].forEach(k=>{const c=el(`<button>${T[k].t}</button>`);c.onclick=()=>{if(k===i){bag=null;go(i)}else{c.disabled=true;c.classList.add('bad');err('順序不對。想想看，在「'+T[k].t+'」之前還缺了什麼？')}};g.append(c)});b.append(g);save()}
+function start(m){if(m!=='demo'&&!who.n){want=m;return card()}newAt();S.mode=m;S.hand='';S.log=[];S.done=[];S.rec='';bag=null;S.o={f:rnd([5,6,7,8]),i:rnd([1,2,3])};for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);m==='demo'?demo(0):m==='test'?(seed(0),show('mask'),ask(0)):go(0)}
+function end(){clean();zoom();show('happy');const s=score(),cr=S.log.filter(l=>l.c).length,full=S.done.length===T.length;let best=0;try{best=+localStorage.getItem('suction-best')||0;if(S.mode==='test'&&full&&s>best)localStorage.setItem('suction-best',best=s)}catch{}
+$('cap').textContent=s>=80&&!cr?'林女士呼吸平順，向你微笑道謝。':'林女士已穩定。看看哪些地方可以做得更好。';const b=$('act');b.append(el(`<h2>${cr?'有重大錯誤，請再練習':s>=80?'通過！':'再練習一次'}</h2>`),el(`<div class="row" style="margin:0 0 10px"><span class="big">${s} 分</span><span>完成 ${S.done.length}／${T.length} 步，重大錯誤 ${cr} 次${best?`，挑戰最佳 ${best} 分`:''}</span></div>`));
+if(S.log.length){b.append(el('<strong>需要複習的地方</strong>'));const u=el('<ul class="err"></ul>'),seen=new Set();S.log.forEach(l=>{if(seen.has(l.m))return;seen.add(l.m);const li=document.createElement('li');li.textContent=`${T[l.i].t}：${l.m}`;u.append(li)});b.append(u)}
+if(S.rec){const p=document.createElement('p');p.textContent='護理紀錄：'+S.rec;b.append(p)}
+const txt=`${who.c||''} ${who.id||''} ${who.n||''}\n氣切抽痰模擬病房（${S.mode==='test'?'挑戰':'跟著做'}）${s} 分，重大錯誤 ${cr} 次\n`+S.log.map(l=>`- ${T[l.i].t}：${l.m}`).join('\n')+(S.rec?'\n紀錄：'+S.rec:'');
+const r=el('<div class="row"><button class="pri">再挑戰一次</button><button>複製成績</button></div>');r.children[0].onclick=()=>start('test');r.children[1].onclick=e=>{const x=e.target;navigator.clipboard.writeText(txt).then(()=>x.textContent='已複製',()=>x.textContent='無法複製，請截圖')};track();const sb=el('<div></div>');b.append(sb,r,el('<p style="margin-top:10px;font-size:14px">一般錯誤扣 3 分，重大錯誤扣 8 分。</p>'));if(who.n)send(sb)}
+/* ---------- 示範播放 ---------- */
+/* 旁白稿：每一步對應 audio/01.mp3 … 22.mp3，改稿後需重新錄製音檔 */
+const V=[
+"我們開始囉。照顧病人之前，第一件事就是洗手。濕洗手大約四十到六十秒，乾洗手大約二十到三十秒。搓手的口訣是，內、外、夾、弓、大、立、腕。也就是手心、手背、指縫、指背、大拇指、指尖，還有手腕，每個部位都要搓到。",
+"接著核對病人身分。請看床頭卡和手圈，用姓名和出生年月日這兩種資料來確認，也記得先跟病人介紹自己。",
+"跟病人說明，等一下要幫她抽痰，讓呼吸更順暢。氣切的病人不方便說話，所以請她用眨眼睛，或是舉手，來告訴我們她的感受。",
+"現在用聽診器，聽胸骨角兩側的肺部，再聽氣道。每一個位置，都要聽完一次完整的吸氣和吐氣。記得維護隱私，也不要隔著衣服聽。",
+"看一下血氧機，記住病人抽痰前的血氧。等一下就可以比較，抽痰前後有什麼變化。",
+"調整氧氣之前，先看清楚原本的流量和濃度，把它記下來。抽完痰以後，要調回原來的設定。",
+"接下來測試抽吸器。把軟管反摺，不要放開，再慢慢轉動調節鈕。壁式的壓力，要在一百二十到一百五十毫米汞柱之間。如果是活動式，就是二十到三十公分汞柱。記得把數值和單位都說出來。",
+"抽痰會帶走氧氣，所以要先幫病人補充。把氧氣濃度調到百分之百，流量開到最大，至少給一分鐘。",
+"氧氣給足了，現在輕輕取下病人的氧氣面罩，露出氣切口。",
+"打開無菌抽吸管，戴上無菌手套，再把抽吸管接到連接管上。戴無菌手套的手，只能碰無菌的抽吸管。",
+"開始抽痰。拇指先不要按住控制口，輕輕把管子放進去。碰到阻力以後，往回抽一公分，深度大約十二到十三公分。這時候按住控制口，一邊輕輕旋轉，一邊往外抽。整個過程，不要超過十到十五秒。",
+"抽完馬上把面罩放回去，給百分之百的氧氣一分鐘。陪著病人，看看血氧有沒有慢慢回升。",
+"如果還有痰，就重複剛才的步驟。過程中，眼睛要一直看著病人。只要發現呼吸很喘，或是嘴唇發紫，就要立刻停止。",
+"一樣把面罩放回去，再給一分鐘的氧氣，讓病人好好休息一下。",
+"氣管抽完以後，如果病人需要，再抽鼻腔，最後才抽口腔。這個順序不可以顛倒，才不會把細菌帶進氣管。",
+"把抽吸管捲起來，再用手套反摺，把它完整包住，丟進感染性垃圾桶。",
+"用軟管抽一些清水，把管子沖乾淨。再用紙套包住軟管前端，最後關掉抽吸器。",
+"還記得原本的氧氣設定嗎？現在把流量和濃度，都調回抽痰之前的數值。",
+"再聽一次呼吸音，也看一下血氧。痰音變少了，血氧也上升了，表示抽痰有效果。",
+"最後，教病人和家屬怎麼照顧。平常多翻身，如果醫師沒有限制水分，也可以多喝水，讓痰比較容易排出來。",
+"把病人的床位和用物整理好，然後再洗一次手。",
+"最後完成紀錄。寫下日期、時間、技術名稱，還有痰液的量、顏色和性質，以及呼吸音和病人的反應，再簽上職稱和姓名。這樣就完成了，換你來試試看吧。"
+];
+let play=true;const au=new Audio();au.preload='auto';
+function demo(i){clean();view(i);seed(i);list();const id=run,s=T[i],b=$('act');b.append(el(`<h2>${s.t}</h2>`),el(`<p>${s.s}</p>`),el('<div class="bar"><i id="pb"></i></div>'));
+const r=el(`<div class="row"><button ${i?'':'disabled'}>上一段</button><button class="pri">${play?'暫停':'播放'}</button><button ${i<T.length-1?'':'disabled'}>下一段</button><button>這步換我做</button><span>${i+1}／${T.length}</span></div>`),[p,pp,n,me]=r.children;b.append(r);
+p.onclick=()=>demo(i-1);n.onclick=()=>demo(i+1);me.onclick=()=>{if(!who.n){want='learn';return card()}newAt();S.log=[];S.done=[];S.hand='';S.mode='learn';for(const x of $('modes').children)x.setAttribute('aria-pressed',x.dataset.m==='learn');go(i)};
+/* 以音檔時間為準；音檔無法播放時改用裝置語音與計時 */
+const say=()=>{if(on)try{const u=new SpeechSynthesisUtterance(V[i]),v=speechSynthesis.getVoices().filter(x=>/zh[-_]TW/i.test(x.lang));u.lang='zh-TW';u.voice=v.find(x=>/natural|online|premium|enhanced|google/i.test(x.name))||v[0]||null;speechSynthesis.speak(u)}catch{}};
+let rec=true;const fail=()=>{if(id!==run||!rec)return;rec=false;if(play)say()},roll=()=>au.play().catch(e=>{if(e.name!=='AbortError')fail()});
+au.onerror=fail;au.muted=!on;au.src='audio/'+String(i+1).padStart(2,'0')+'.mp3';if(play)roll();
+const cs=V[i].match(/[^。？！]+[。？！]/g),cl=cs.map(x=>x.length),ct=cl.reduce((x,y)=>x+y,0);
+pp.onclick=()=>{play=!play;pp.textContent=play?'暫停':'播放';if(rec)play?roll():au.pause();else try{play?speechSynthesis.resume():speechSynthesis.pause()}catch{}};
+const sc=i===10||i===12;if(sc)$('air').toggleAttribute('hidden',false);if(i===6){S.k='wall';S.pin=true}
+let len=V[i].length*.25,t=0,last=performance.now();const f=()=>{if(id!==run)return;const x=performance.now();if(rec&&au.duration>0){len=au.duration+.7;if(au.ended){if(play)t+=(x-last)/1000}else t=au.currentTime}else if(!rec&&play)t+=(x-last)/1000;last=x;const q=Math.min(1,t/len);let w=q*len/(len-.7)*ct,k=0;while(k<cs.length-1&&w>cl[k])w-=cl[k++];if($('cap').textContent!==cs[k])$('cap').textContent=cs[k];$('pb').style.width=q*100+'%';
+if(sc){const d=q<.35?q/.35*14:q<.42?14-(q-.35)/.07:Math.max(0,13*(1-(q-.42)/.5));air(d,q>.42&&d>0,q<.42?1:1-(q-.42)/.5);show(d>.3?'suction':'base');S.sp=98-q*4;vit()}
+if(i===6){S.p=Math.min(45,q*80);$('knob').value=S.p;gauge()}
+if(i===7){S.f=Math.round(S.o.f+(15-S.o.f)*Math.min(1,q*2));S.fi=q>.5?5:S.o.i;S.sp=93+5*q;o2();vit()}
+if(i===17){if(q>.5){S.f=S.o.f;S.fi=S.o.i;o2()}}
+if(q>=1&&(rec||!(window.speechSynthesis?.speaking&&t<len+8))){if(i<T.length-1)return demo(i+1);S.done=T.map((_,k)=>k);track();play=false;pp.textContent='播放';pp.onclick=()=>{play=true;demo(0)};return}requestAnimationFrame(f)};f()}
+/* ---------- 示範影片 ---------- */
+if(EMBED)document.querySelectorAll('.vid').forEach(a=>a.onclick=e=>{e.preventDefault();if(S.mode==='demo'&&play){const p=$('act').querySelector('.pri');if(p&&p.textContent==='暫停')p.click()}
+$('vp').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/NtNcSL1RZOE?rel=0&playsinline=1" title="技術示範影片" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';$('vd').showModal()});
+$('vc').onclick=()=>$('vd').close();$('vd').onclose=()=>{$('vp').innerHTML=''};
+/* ---------- 首頁密碼 ---------- */
+/* 只存密碼的雜湊值（PBKDF2-SHA256，10 萬次）。這是擋下誤入者的門檻，不是資料加密。 */
+const PASS='23f175eca8ad2735df79509078fda22396f257c6558380d297970c48dfcb14f5';
+const behind=[...document.querySelectorAll('header,main,footer')];
+const digest=async p=>{const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(p.trim().toLowerCase()),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('suction-ward'),iterations:100000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const gate=()=>new Promise(go=>{let open=false;try{open=sessionStorage.getItem('suction-in')===PASS}catch{}
+if(open&&who.n){$('home').hidden=true;return go()}
+behind.forEach(x=>x.inert=true);$('h-c').value=who.c||'';$('h-id').value=who.id||'';$('h-n').value=who.n||'';
+$('hf').onsubmit=async e=>{e.preventDefault();const v=i=>$(i).value.trim();if(!v('h-id')||!v('h-n')){$('hm').textContent='請填寫學號和姓名。';return}$('hb').disabled=true;$('hm').textContent='';let ok=false;try{ok=await digest($('h-p').value)===PASS}catch{$('hm').textContent='這個瀏覽器無法驗證密碼，請改用新版 Chrome、Edge 或 Safari。';$('hb').disabled=false;return}
+$('hb').disabled=false;if(!ok){$('hm').textContent='密碼不正確，請向老師確認。';$('h-p').select();return}
+who={c:v('h-c'),id:v('h-id'),n:v('h-n')};ls.set('suction-who',who);me();$('h-p').value='';try{sessionStorage.setItem('suction-in',PASS)}catch{}behind.forEach(x=>x.inert=false);$('home').hidden=true;scrollTo(0,0);go()}});
+/* ---------- 啟動 ---------- */
+function save(){try{window.claude?.hot?.snapshot(()=>({S,bag:!!bag}))}catch{}}
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(m){play=true;start(m)}};
+$('snd').onclick=()=>{on=!on;$('snd').textContent='聲音：'+(on?'開':'關');$('snd').setAttribute('aria-pressed',on);au.muted=!on;if(!on){suck(false);try{speechSynthesis.cancel()}catch{}}};
+const tab=n=>{$('t1').setAttribute('aria-selected',!n);$('t2').setAttribute('aria-selected',!!n);$('steps').hidden=!!n;$('notes').hidden=!n};$('t1').onclick=()=>tab(0);$('t2').onclick=()=>tab(1);
+const boot=async d=>{show('mask');await gate();if(d?.S?.mode){S=d.S;$('knob').value=S.p;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===S.mode);d.bag?ask(S.i):S.mode==='demo'?demo(S.i):go(S.i)}else{show('mask');S.at=null;who.n?start('learn'):card()}};
+wave();window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script></body></html>
