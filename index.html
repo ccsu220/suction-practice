@@ -80,8 +80,33 @@ select,input[type=text],input[type=password]{width:100%;min-height:44px;font-siz
 .rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
 .err{padding-left:20px;margin:6px 0}.err li{margin-bottom:6px}
 footer{color:#cfe6e5;font-size:14px;padding:0 20px 28px;max-width:1560px;margin:auto}footer a{color:#fff}
-@media(max-width:1180px){main{grid-template-columns:1fr 1fr}#mid{grid-column:1/-1;order:-1}#right{order:0}#left{order:1;max-height:none}}
-@media(max-width:620px){main{grid-template-columns:minmax(0,1fr);padding:0 16px 20px}header,footer{padding-inline:16px}#stage{aspect-ratio:4/3.6}#mon b{font-size:20px}#mon canvas{width:104px}#mon{padding:6px 9px;gap:0 10px}.modes{width:100%;flex-wrap:wrap}.modes a{flex:1 0 100%}.modes button{flex:1;padding:6px}#cap{font-size:15px}#air{width:31%}.su{grid-template-columns:1fr}}
+/* 固定儀器圖的大小：iOS 會把沒有尺寸的 SVG 撐滿整格 */
+#flow{display:block;width:70px;height:170px}#gauge{aspect-ratio:1;height:auto}
+.sb button{min-height:52px}
+/* 平板橫放：病人與題目在左，儀器在右，步驟在下方 */
+@media(min-width:861px) and (max-width:1180px) and (min-height:521px){main{grid-template-columns:minmax(0,1fr) 280px}#mid{grid-area:1/1}#right{grid-area:1/2}#left{grid-column:1/-1;max-height:none}#steps{columns:2;column-gap:20px}#steps button{break-inside:avoid}#steps h3{break-after:avoid}#steps h3:first-child{margin-top:0}.dev.live{order:-1}}
+/* 手機與直式平板：單欄，只顯示這一步要用的儀器 */
+@media(max-width:860px),(max-height:520px){
+:root{--h:min(72vw,38vh)}
+header{padding:10px 16px;gap:8px}h1{font-size:22px;flex:1 1 100%}.modes{order:3;flex:1 1 100%}.modes a,.modes button{flex:1 1 auto;padding:4px 6px;font-size:15px;white-space:nowrap}#me{flex:1;max-width:none}
+main{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 12px 20px}footer{padding-inline:16px}
+#mid,#right{display:contents}#stage{order:1;height:var(--h);aspect-ratio:auto;border-radius:14px}
+#cam{inset:auto;left:50%;top:50%;width:max(100%,calc(var(--h)*16/9));aspect-ratio:16/9;translate:-50% -50%}
+body[data-mode=demo] #act p{display:none}
+.dev{order:2;display:none}.dev.live{display:block}#act{order:3;border-radius:14px;min-height:0}#left{order:4;max-height:none}
+body[data-mode=demo] .dev{order:4}body[data-mode=demo] #left{order:5}
+#mon b{font-size:22px}#mon canvas{width:112px}#mon{padding:6px 10px;right:8px;top:8px}#cap{font-size:15px;padding:22px 12px 8px}
+#air{width:29%;left:8px;top:8px;height:calc(100% - 16px)}#stage:has(#air:not([hidden])) #cap,#stage:has(.hot) #cap{display:none}
+body[data-mode=demo] #stage:has(#air:not([hidden])) #cap{display:block}body[data-mode=demo] #air{height:calc(100% - 84px)}
+.su .big{font-size:26px}.sb{display:grid;grid-template-columns:1fr 1fr}.sb #stop{grid-column:1/-1}.sb button{padding:6px}
+#next,#fb{scroll-margin-bottom:16px}#gauge{max-width:min(250px,34vh)}main:has(#do.live) #stage{height:min(72vw,32vh)}
+#do .o2{max-width:480px;margin:auto}
+}
+@supports(height:1svh){@media(max-width:860px),(max-height:520px){:root{--h:min(72vw,38svh)}}}
+/* 調壓力時讓出病人照片的空間 */
+@media(max-width:860px){body:not([data-mode=demo]) main:has(#dg.live) #stage{display:none}}
+/* 手機橫放：病人在左，題目與儀器在右 */
+@media(max-height:520px) and (orientation:landscape){:root{--h:min(36vw,86vh)}main{grid-template-columns:44vw minmax(0,1fr);align-items:start}#stage{grid-column:1;grid-row:1/span 9;position:sticky;top:8px;display:block!important}.dev,#act,#left{grid-column:2}h1{flex:1 1 auto}.modes{order:0;flex:0 1 auto}#me{flex:0 1 auto}main:has(#do.live) #stage{height:var(--h)}#dg.live{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 14px;align-items:center}#dg h2{display:none}#gauge{max-width:190px;grid-area:1/1/4/2}.seg{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <section id="home" aria-label="首頁"><img src="img/home.jpg" alt="護理教師在病房使用平板，後方病床上有氣切病人"><form id="hf"><h1>氣切抽痰模擬病房</h1>
@@ -198,11 +223,11 @@ $('kind').onclick=e=>{const k=e.target.dataset.k;if(k){S.k=k;gauge()}};
 function o2(){$('fv').textContent=S.f>=15?'Full':S.f+' L/min';$('iv').textContent=FI[S.fi]+'%';$('fr').value=S.f;$('ir').value=S.fi;const y=136-S.f*7.4;$('flow').innerHTML=`<path d="M20 12H50V146H20Z" rx="8" fill="#dff0f2" stroke="#6f8b8e" stroke-width="3"/><path d="M28 146H42V166H28Z" fill="#8fa5a8"/>${[0,5,10,15].map(v=>`<path d="M42 ${136-v*7.4}H50" stroke="#13282b" stroke-width="2"/><text x="54" y="${141-v*7.4}" font-size="12" style="fill:var(--ink)">${v}</text>`).join('')}<circle cx="32" cy="${y}" r="8" fill="#19703f"/><circle cx="30" cy="${y-3}" r="2.5" fill="#a8e6c0"/>`}
 $('fr').oninput=e=>{S.f=+e.target.value;o2()};$('ir').oninput=e=>{S.fi=+e.target.value;o2()};
 /* ---------- 回饋 ---------- */
-function fb(m,k=''){let f=$('fb');if(!f){f=el('<div id="fb" role="status"></div>');$('act').append(f)}f.className=k;f.textContent=m}
+function fb(m,k=''){let f=$('fb');if(!f){f=el('<div id="fb" role="status"></div>');$('act').append(f)}f.className=k;f.textContent=m;if(small.matches&&$('air').hasAttribute('hidden'))f.scrollIntoView({block:'nearest'})}
 function err(m,c=false){S.log.push({i:S.i,m,c});track();tone(170,.3,.12,'square');fb((c?'重大錯誤：':'')+m,'bad')}
 const score=()=>Math.max(0,100-S.log.reduce((a,l)=>a+(l.c?8:3),0));
 function finish(m){suck(false);tone(660,.12);setTimeout(()=>tone(880,.18),110);if(!S.done.includes(S.i))S.done.push(S.i);track();fb(m||'正確！'+T[S.i].s,'good');clearHot();list();
-const last=S.i===T.length-1,b=el(`<button class="pri" id="next">${last?'看成績':S.mode==='test'?'選擇下一步':'下一步'}</button>`);b.onclick=()=>last?end():S.mode==='test'?ask(S.i+1):go(S.i+1);const r=el('<div class="row"></div>');r.append(b);$('act').append(r);b.focus({preventScroll:true});save()}
+const last=S.i===T.length-1,b=el(`<button class="pri" id="next">${last?'看成績':S.mode==='test'?'選擇下一步':'下一步'}</button>`);b.onclick=()=>last?end():S.mode==='test'?ask(S.i+1):go(S.i+1);const r=el('<div class="row"></div>');r.append(b);$('act').append(r);b.focus({preventScroll:true});if(small.matches)b.scrollIntoView({block:'nearest'});save()}
 /* ---------- 互動元件 ---------- */
 const clearHot=()=>document.querySelectorAll('.hot').forEach(h=>h.remove());
 function pick(b,q,o,multi,fin=finish){const need=o.filter(x=>x[1]).length,sel=new Set();b.append(el(`<p>${q}</p>`));const g=el('<div class="opts"></div>');(multi?shuf(o):shuf(o)).forEach(x=>{const c=el(`<button>${x[0]}</button>`);c.onclick=()=>{if(!x[1]){c.classList.add('bad');c.disabled=true;return err(x[2])}c.classList.add('good');c.disabled=true;sel.add(x);if(sel.size===need){g.querySelectorAll('button').forEach(z=>z.disabled=true);fin()}else fb('正確，還有 '+(need-sel.size)+' 項。','good')};g.append(c)});b.append(g)}
@@ -220,16 +245,16 @@ const tk=()=>{if(!go||id!==run)return;const y=performance.now();t+=(y-last)/1000
 c.onclick=()=>{if(!go){go=1;last=performance.now();c.textContent=Z;B.forEach(e=>e.disabled=false);mark();tk();return}const v=Math.floor(t);if(k<7)return err(`洗手口訣還沒做完，還差 ${7-k} 個動作。`);if(v<lo)return err(`只搓了 ${v} 秒。${dry?'乾':'濕'}洗手需 ${lo}～${hi} 秒。`);go=0;c.remove();finish(`${dry?'乾':'濕'}洗手完成，共 ${v} 秒，內、外、夾、弓、大、立、腕都做到了。${v>hi?`一般約 ${lo}～${hi} 秒即可。`:''}`)};b.append(n,bar,g,c)}
 const SN={wall:'壁式抽吸器',port:'活動式抽吸器'};
 /* 跟著做：自選種類，完成後可接著練另一種；挑戰：隨機指定 */
-function press(b){S.p=0;$('knob').value=0;S.pin=false;gauge();if(!hints())return setp(b,rnd(['wall','port']));
+function press(b){S.p=0;$('knob').value=0;S.pin=false;gauge();if(!hints())return setp(b,rnd(['wall','port']));$('dg').classList.remove('live');
 b.append(el('<p>選擇這次要練習的抽吸器。兩種的單位和壓力範圍都不同，建議都練一次。</p>'));const g=el('<div class="opts"><button>壁式抽吸器（120～150 mmHg）</button><button>活動式抽吸器（20～30 cmHg）</button></div>');b.append(g);[...g.children].forEach((c,i)=>c.onclick=()=>setp(b,['wall','port'][i]))}
-function setp(b,kind,second){const nm=SN[kind];b.innerHTML=`<h2>${T[S.i].t}${hints()?'：'+nm:''}</h2>`;$('dg').classList.add('live');S.p=0;$('knob').value=0;S.pin=false;S.k=kind;gauge();b.append(el(`<p>${hints()?'這次練習':'這間病房使用'}<strong>${nm}</strong>。先反摺軟管，再拖曳圓形壓力計的指針${hints()?'到綠色範圍':'到正確壓力'}，然後口述壓力值與單位。</p>`));const want=S.k,c=el('<button class="pri">壓力調好了</button>');b.append(c);c.onclick=()=>{const k=K[want],v=read();if(S.k!==want)return err('你切換到另一種抽吸器了，請選回'+nm+'。');if(!S.pin)return err('軟管沒有反摺，錶上不是真正的抽吸壓力。');if(v<k.lo)return err(`${v} ${k.u} 太低，痰液抽不乾淨。`);if(v>k.hi)return err(`${v} ${k.u} 太高，會損傷氣管黏膜。`,true);c.remove();$('dg').classList.remove('live');const box=el('<div></div>');b.append(box);const oth=k.u==='mmHg'?'cmHg':'mmHg';pick(box,'壓力正確！請口述壓力值與單位。',[[`「${v} ${k.u}」`,1],[`「${v} ${oth}」`,0,'單位錯誤。1 cmHg = 10 mmHg，差了 10 倍。'],[`「大約 ${v}，沒有單位」`,0,'壓力值與單位都要口述。']],0,()=>{finish();if(hints()&&!second){const o=kind==='wall'?'port':'wall',x=el(`<button>接著練${SN[o]}</button>`);x.onclick=()=>setp(b,o,true);$('next').after(x)}})}}
+function setp(b,kind,second){const nm=SN[kind];b.innerHTML=`<h2>${T[S.i].t}${hints()?'：'+nm:''}</h2>`;$('dg').classList.add('live');S.p=0;$('knob').value=0;S.pin=false;S.k=kind;gauge();b.append(el(`<p>${hints()?'這次練習':'這間病房使用'}<strong>${nm}</strong>。先反摺軟管，再拖曳圓形壓力計的指針${hints()?'到綠色範圍':'到正確壓力'}，然後口述壓力值與單位。</p>`));toTop();const want=S.k,c=el('<button class="pri">壓力調好了</button>');b.append(c);c.onclick=()=>{const k=K[want],v=read();if(S.k!==want)return err('你切換到另一種抽吸器了，請選回'+nm+'。');if(!S.pin)return err('軟管沒有反摺，錶上不是真正的抽吸壓力。');if(v<k.lo)return err(`${v} ${k.u} 太低，痰液抽不乾淨。`);if(v>k.hi)return err(`${v} ${k.u} 太高，會損傷氣管黏膜。`,true);c.remove();$('dg').classList.remove('live');const box=el('<div></div>');b.append(box);const oth=k.u==='mmHg'?'cmHg':'mmHg';pick(box,'壓力正確！請口述壓力值與單位。',[[`「${v} ${k.u}」`,1],[`「${v} ${oth}」`,0,'單位錯誤。1 cmHg = 10 mmHg，差了 10 倍。'],[`「大約 ${v}，沒有單位」`,0,'壓力值與單位都要口述。']],0,()=>{finish();if(hints()&&!second){const o=kind==='wall'?'port':'wall',x=el(`<button>接著練${SN[o]}</button>`);x.onclick=()=>setp(b,o,true);$('next').after(x)}})}}
 function minute(b,done,sp){const id=run,n=el('<div class="big">0 秒</div>'),bar=el('<div class="bar" style="margin-top:12px"><i></i></div>');b.append(n,bar);const t0=performance.now(),a=S.sp,h=S.hr;const f=()=>{if(id!==run)return;const t=Math.min(60,(performance.now()-t0)/90);n.textContent=Math.floor(t)+' 秒';bar.firstChild.style.width=t/.6+'%';S.sp=a+(sp-a)*t/60;S.hr=h+(88-h)*t/60;vit();t<60?requestAnimationFrame(f):done()};f()}
 function oxy(b,up){b.append(el(`<p>${up?'在氧氣設備上調整濃度與流量，為抽痰做準備。':'抽痰完成。把流量與濃度調回抽痰前的原始設定，還記得嗎？'}</p>`));const c=el('<button class="pri">設定完成</button>');b.append(c);let miss=0;c.onclick=()=>{if(up){if(FI[S.fi]!==100)return err('FiO₂ 要調至 100%。');if(S.f<10)return err('流量要調至 full，至少 10 L/min 以上。');c.remove();$('do').classList.remove('live');fb('設定正確，給氧計時中（10 倍速）。','good');minute(b,()=>finish('已給 100% 氧氣 1 分鐘，血氧上升。'),98)}else{if(S.f!==S.o.f||S.fi!==S.o.i)return err('與原始設定不同。'+(++miss>1||hints()?`原設定是 ${S.o.f} L/min、FiO₂ ${FI[S.o.i]}%。`:'再回想看看。'));c.remove();$('do').classList.remove('live');finish()}}}
 function rest(b){show('mask');b.append(el('<p>T-mask 已放回，給 100% 氧氣中。觀察監視器上的血氧變化（10 倍速）。</p>'));minute(b,()=>finish('血氧回升，病人呼吸平順。'),98)}
 function sterile(b){const q=[['抽吸管包打開了，手套也戴好了。戴無菌手套的手可以碰什麼？',[['無菌抽吸管',1],['抽吸器連接管',0,'連接管外側不是無菌的，手套會被汙染。'],['病人的被單',0,'被單不是無菌的，手套會被汙染，需重新戴。']]],['接上抽吸管時，另一隻手負責什麼？',[['拿連接管並控制抽吸口',1],['扶住抽吸管前端',0,'這隻手不是無菌的，抽吸管前端會被汙染。']]]];b.append(el('<p></p>'));const box=el('<div></div>');b.append(box);const f=finish;let k=0;const nx=()=>{box.innerHTML='';const [t,o]=q[k];box.append(el(`<p>${t}</p>`));const g=el('<div class="opts"></div>');shuf(o).forEach(x=>{const c=el(`<button>${x[0]}</button>`);c.onclick=()=>{if(!x[1]){c.disabled=true;c.classList.add('bad');return err(x[2],true)}tone(520,.08);if(++k<q.length){fb('正確。','good');nx()}else{g.querySelectorAll('button').forEach(z=>z.disabled=true);c.classList.add('good');f()}};g.append(c)});box.append(g)};nx()}
 function suction(b,event){const id=run;show('base');$('air').toggleAttribute('hidden',false);let d=0,th=false,rot=0,t=0,st=false,good=0,all=0,ev=0,evT=0,mu=1,hit=false,over=false,last=performance.now();const seen={};const once=(k,m,c)=>{if(!seen[k]){seen[k]=1;err(m,c)}};
 b.append(el(`<div class="su"><div><label for="dep">抽吸管深度：往右插入，往左抽出</label><input type="range" id="dep" min="0" max="15" step=".1" value="0"></div><div><div class="big" id="tm">0.0 秒</div></div></div>`));
-const r=el('<div class="row"><button id="out1">抽出 1 cm</button><button id="in1">插入 1 cm</button><button id="thumb" aria-pressed="false">拇指按住控制口</button><button id="rot">旋轉抽吸管</button><button id="stop" class="dan">立即停止並給氧</button></div>');b.append(r);
+const r=el('<div class="row sb"><button id="out1">抽出 1 cm</button><button id="in1">插入 1 cm</button><button id="thumb" aria-pressed="false">拇指按住控制口</button><button id="rot">旋轉抽吸管</button><button id="stop" class="dan">立即停止並給氧</button></div>');b.append(r);
 fb(event?'再抽吸一次。眼睛要看病人和監視器，不要只看管子。':hints()?'先不要按控制口，把抽吸管往右插入，直到碰到阻力。':'開始抽吸。');
 const mv=v=>{if(over)return;v=Math.max(0,Math.min(15,v));if(v>14){v=14;if(!hit){hit=true;tone(220,.15);fb('碰到阻力了！回抽 1 cm 再開始抽吸。')}}
 if(v>d+.05&&th)once('ins','插入時按住了控制口。帶著吸力插入會傷害黏膜並抽走氧氣。',true);
@@ -280,18 +305,21 @@ function list(){const h=$('steps');h.innerHTML='';const mk=(t,i,c)=>{const b=el(
 if(S.mode==='test'){if(bag){h.append(el('<h2>下一步該做什麼？</h2>'));bag.forEach(i=>{mk(T[i].t,i,'').onclick=e=>{if(i===S.i){bag=null;return go(i)}const x=e.currentTarget;x.classList.remove('no');void x.offsetWidth;x.classList.add('no');err('順序不對。想想看，在「'+T[i].t+'」之前還缺了什麼？')}});h.append(el('<h3>已完成</h3>'))}
 T.forEach((s,i)=>{if(S.done.includes(i)||(!bag&&i===S.i))mk(s.t,i,i===S.i&&!bag?'now':'done').disabled=true});return}
 PH.forEach((p,k)=>{h.append(el(`<h3>${p}</h3>`));T.forEach((s,i)=>{if(s.p===k)mk(s.t,i,i===S.i?'now':S.done.includes(i)?'done':'').onclick=()=>S.mode==='demo'?demo(i):go(i)})})}
-function clean(){run++;suck(false);clearHot();au.pause();try{speechSynthesis.cancel()}catch{}$('air').toggleAttribute('hidden',true);document.querySelectorAll('.dev').forEach(d=>d.classList.remove('live'));$('act').innerHTML=''}
+const small=matchMedia('(max-width:860px),(max-height:520px)');
+/* 小螢幕換步驟時回到題目開頭 */
+const toTop=first=>{if(!small.matches||!$('home').hidden)return;first?scrollTo(0,0):document.querySelector('main').scrollIntoView({block:'start'})};
+function clean(){document.body.dataset.mode=S.mode||'';run++;suck(false);clearHot();au.pause();try{speechSynthesis.cancel()}catch{}$('air').toggleAttribute('hidden',true);document.querySelectorAll('.dev').forEach(d=>d.classList.remove('live'));$('act').innerHTML=''}
 function view(i){const s=T[i];S.i=i;show(s.img);zoom(s.z);if(s.dev)$(s.dev).classList.add('live');$('cap').textContent=S.mode==='test'?s.t:s.s}
 function seed(i){/* 跳到任一步時補上合理的生理與設備狀態 */const post=i>=7&&i<17;S.sp=i<7?93:i>=17?97:98;S.hr=i<7?96:88;if(i<=7||i>17){S.f=S.o.f;S.fi=S.o.i}else{S.f=15;S.fi=5}if(i>6&&i<16&&read()<K[S.k].lo){S.k='wall';S.p=45;S.pin=true;$('knob').value=45}vit();o2();gauge()}
-function go(i){clean();view(i);seed(i);list();const b=$('act');b.append(el(`<h2>${T[i].t}</h2>`));T[i].ui(b);save()}
-function ask(i){clean();S.i=i;const r=T.map((_,k)=>k).filter(k=>k>i&&T[k].t!==T[i].t);bag=shuf([i,...shuf(r.slice(0,6)).slice(0,3)]);zoom();$('cap').textContent='下一步該做什麼？';list();const b=$('act');b.append(el('<h2>選擇正確的下一步</h2>'));const g=el('<div class="opts"></div>');[...bag].forEach(k=>{const c=el(`<button>${T[k].t}</button>`);c.onclick=()=>{if(k===i){bag=null;go(i)}else{c.disabled=true;c.classList.add('bad');err('順序不對。想想看，在「'+T[k].t+'」之前還缺了什麼？')}};g.append(c)});b.append(g);save()}
+function go(i){clean();view(i);seed(i);list();const b=$('act');b.append(el(`<h2>${T[i].t}</h2>`));T[i].ui(b);toTop(!i);save()}
+function ask(i){clean();S.i=i;const r=T.map((_,k)=>k).filter(k=>k>i&&T[k].t!==T[i].t);bag=shuf([i,...shuf(r.slice(0,6)).slice(0,3)]);zoom();$('cap').textContent='下一步該做什麼？';list();const b=$('act');b.append(el('<h2>選擇正確的下一步</h2>'));const g=el('<div class="opts"></div>');[...bag].forEach(k=>{const c=el(`<button>${T[k].t}</button>`);c.onclick=()=>{if(k===i){bag=null;go(i)}else{c.disabled=true;c.classList.add('bad');err('順序不對。想想看，在「'+T[k].t+'」之前還缺了什麼？')}};g.append(c)});b.append(g);toTop(!i);save()}
 function start(m){if(m!=='demo'&&!who.n){want=m;return card()}newAt();S.mode=m;S.hand='';S.log=[];S.done=[];S.rec='';bag=null;S.o={f:rnd([5,6,7,8]),i:rnd([1,2,3])};for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);m==='demo'?demo(0):m==='test'?(seed(0),show('mask'),ask(0)):go(0)}
 function end(){clean();zoom();show('happy');const s=score(),cr=S.log.filter(l=>l.c).length,full=S.done.length===T.length;let best=0;try{best=+localStorage.getItem('suction-best')||0;if(S.mode==='test'&&full&&s>best)localStorage.setItem('suction-best',best=s)}catch{}
 $('cap').textContent=s>=80&&!cr?'林女士呼吸平順，向你微笑道謝。':'林女士已穩定。看看哪些地方可以做得更好。';const b=$('act');b.append(el(`<h2>${cr?'有重大錯誤，請再練習':s>=80?'通過！':'再練習一次'}</h2>`),el(`<div class="row" style="margin:0 0 10px"><span class="big">${s} 分</span><span>完成 ${S.done.length}／${T.length} 步，重大錯誤 ${cr} 次${best?`，挑戰最佳 ${best} 分`:''}</span></div>`));
 if(S.log.length){b.append(el('<strong>需要複習的地方</strong>'));const u=el('<ul class="err"></ul>'),seen=new Set();S.log.forEach(l=>{if(seen.has(l.m))return;seen.add(l.m);const li=document.createElement('li');li.textContent=`${T[l.i].t}：${l.m}`;u.append(li)});b.append(u)}
 if(S.rec){const p=document.createElement('p');p.textContent='護理紀錄：'+S.rec;b.append(p)}
 const txt=`${who.c||''} ${who.id||''} ${who.n||''}\n氣切抽痰模擬病房（${S.mode==='test'?'挑戰':'跟著做'}）${s} 分，重大錯誤 ${cr} 次\n`+S.log.map(l=>`- ${T[l.i].t}：${l.m}`).join('\n')+(S.rec?'\n紀錄：'+S.rec:'');
-const r=el('<div class="row"><button class="pri">再挑戰一次</button><button>複製成績</button></div>');r.children[0].onclick=()=>start('test');r.children[1].onclick=e=>{const x=e.target;navigator.clipboard.writeText(txt).then(()=>x.textContent='已複製',()=>x.textContent='無法複製，請截圖')};track();const sb=el('<div></div>');b.append(sb,r,el('<p style="margin-top:10px;font-size:14px">一般錯誤扣 3 分，重大錯誤扣 8 分。</p>'));if(who.n)send(sb)}
+const r=el('<div class="row"><button class="pri">再挑戰一次</button><button>複製成績</button></div>');r.children[0].onclick=()=>start('test');r.children[1].onclick=e=>{const x=e.target;navigator.clipboard.writeText(txt).then(()=>x.textContent='已複製',()=>x.textContent='無法複製，請截圖')};track();const sb=el('<div></div>');b.append(sb,r,el('<p style="margin-top:10px;font-size:14px">一般錯誤扣 3 分，重大錯誤扣 8 分。</p>'));if(who.n)send(sb);toTop()}
 /* ---------- 示範播放 ---------- */
 /* 旁白稿：每一步對應 audio/01.mp3 … 22.mp3，改稿後需重新錄製音檔 */
 const V=[
@@ -323,6 +351,7 @@ function demo(i){clean();view(i);seed(i);list();const id=run,s=T[i],b=$('act');b
 const r=el(`<div class="row"><button ${i?'':'disabled'}>上一段</button><button class="pri">${play?'暫停':'播放'}</button><button ${i<T.length-1?'':'disabled'}>下一段</button><button>這步換我做</button><span>${i+1}／${T.length}</span></div>`),[p,pp,n,me]=r.children;b.append(r);
 p.onclick=()=>demo(i-1);n.onclick=()=>demo(i+1);me.onclick=()=>{if(!who.n){want='learn';return card()}newAt();S.log=[];S.done=[];S.hand='';S.mode='learn';for(const x of $('modes').children)x.setAttribute('aria-pressed',x.dataset.m==='learn');go(i)};
 /* 以音檔時間為準；音檔無法播放時改用裝置語音與計時 */
+toTop(!i);
 const say=()=>{if(on)try{const u=new SpeechSynthesisUtterance(V[i]),v=speechSynthesis.getVoices().filter(x=>/zh[-_]TW/i.test(x.lang));u.lang='zh-TW';u.voice=v.find(x=>/natural|online|premium|enhanced|google/i.test(x.name))||v[0]||null;speechSynthesis.speak(u)}catch{}};
 let rec=true;const fail=()=>{if(id!==run||!rec)return;rec=false;if(play)say()},roll=()=>au.play().catch(e=>{if(e.name!=='AbortError')fail()});
 au.onerror=fail;au.muted=!on;au.src='audio/'+String(i+1).padStart(2,'0')+'.mp3';if(play)roll();
