@@ -150,7 +150,7 @@ body[data-mode=demo] #stage:has(#air:not([hidden])) #cap{display:block}body[data
 /* 學習歷程後台：貼上 Google Apps Script 網頁應用程式網址（…/exec）即啟用 */
 /* 獨立網址（GitHub Pages）可在頁內播放影片；Claude 頁面不允許嵌入，改開 YouTube */
 const EMBED=/\.github\.io$/.test(location.hostname);
-const BACKEND='https://script.google.com/macros/s/AKfycbzYbvciamHCbzC7OBd0PHuf9oiL3acHp6zU2YA929gYMHqQGSNPoOZVmjkXSLff5CvbjA/exec';
+const BACKEND='https://script.google.com/macros/s/AKfycbyQgPJQjiiv9QKj8G7QEJT7WGy2WHnGF5sd0H8-YVuYLgzCyBGSDsBk5ryGHNiMMoShcA/exec';
 const $=i=>document.getElementById(i),el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},wait=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>a[Math.random()*a.length|0],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const FI=[28,35,40,50,60,100];
 let S={mode:'learn',i:0,log:[],done:[],o:{f:8,i:2},f:8,fi:2,k:'wall',p:0,pin:false,sp:93,hr:96},run=0,hints=()=>S.mode!=='test';
